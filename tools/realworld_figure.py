@@ -132,6 +132,8 @@ def main(argv=None):
                     col = (0.85, 0.10 + 0.75 * (1 - inten), 0.10 + 0.75 * (1 - inten))
                     ax.plot(modes[k, :, 0], modes[k, :, 1], "--", color=col, lw=0.6 + 1.4 * p[k], zorder=4)
                     sd = np.exp(0.5 * lv[i, k]) * sc
+                    rmax = CHI2_90 * float(np.max(sd))
+                    pts.append(modes[k, -1] + np.array([[rmax, rmax], [-rmax, -rmax]]))   # keep ellipses in view
                     ax.add_patch(Ellipse(modes[k, -1], 2 * CHI2_90 * sd[0], 2 * CHI2_90 * sd[1],
                                          angle=np.degrees(yaw), fill=False, ec=col, lw=0.5, ls=(0, (2, 1.2)),
                                          zorder=4))
@@ -141,8 +143,8 @@ def main(argv=None):
                              "p_top": p.max(), "n_shown_modes": args.modes})
         if pts:
             P = np.vstack(pts)
-            c = P.mean(0)
-            rad = max(0.32 * (P.max(0) - P.min(0)).max(), 22.0)       # the original figure's zoom rule
+            c = 0.5 * (P.min(0) + P.max(0))                            # centre of everything drawn
+            rad = max(0.5 * (P.max(0) - P.min(0)).max() + 2.0, 15.0)   # whole tracks + ellipses fit
             ax.set_xlim(c[0] - rad, c[0] + rad)
             ax.set_ylim(c[1] - rad, c[1] + rad)
         ax.set_aspect("equal")
